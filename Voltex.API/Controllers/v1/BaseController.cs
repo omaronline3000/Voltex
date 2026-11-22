@@ -1,14 +1,15 @@
-﻿using AutoMapper;
+﻿using Asp.Versioning;
+using AutoMapper;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Voltex.Core.Interfaces;
 using Voltex.Core.Services;
 
-namespace Voltex.API.Controllers
+namespace Voltex.API.Controllers.v1
 {
-    [Route("api/[controller]")]
+    [Route("api/v{version:apiVersion}/[controller]")]
     [ApiController]
-    public class BaseController : ControllerBase
+    public abstract class BaseController : ControllerBase
     {
         protected readonly IUnitOfWork _unitOfWork;
         protected readonly IMapper _mapper;

@@ -1,3 +1,4 @@
+using Asp.Versioning;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
@@ -6,6 +7,7 @@ using Microsoft.IdentityModel.Tokens;
 using Serilog;
 using Serilog.Core;
 using Serilog.Events;
+using Stripe;
 using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.Text;
@@ -77,6 +79,7 @@ namespace Voltex.API
                 //options.AddTokenBucketLimiter();
                 //options.AddConcurrencyLimiter();
             });
+
             builder.Services.AddAuthentication(options =>
             {
                 options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
@@ -112,7 +115,13 @@ namespace Voltex.API
                     }
                 };
             });
-
+            builder.Services.AddApiVersioning(options =>
+            {
+                options.DefaultApiVersion = new ApiVersion(1, 0);
+                options.AssumeDefaultVersionWhenUnspecified = true;
+                options.ReportApiVersions = true;
+                options.ApiVersionReader = new UrlSegmentApiVersionReader();
+            }).AddMvc();
             var app = builder.Build();
 
             // ============================================> Configure the HTTP request pipeline. 
@@ -126,6 +135,7 @@ namespace Voltex.API
             {
                 app.UseHsts();
             }
+
 
             app.UseMiddleware<AddCorelationIdMiddleware>();
             app.UseSerilogRequestLogging();

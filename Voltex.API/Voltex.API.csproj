@@ -8,6 +8,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="Asp.Versioning.Mvc.ApiExplorer" Version="10.2.1" />
     <PackageReference Include="AutoMapper" Version="16.3.0" />
     <PackageReference Include="MailKit" Version="5.0.0" />
     <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.3" />
@@ -32,6 +33,10 @@
   <ItemGroup>
     <ProjectReference Include="..\Voltex.Core\Voltex.Core.csproj" />
     <ProjectReference Include="..\Voltex.Infrastructure\Voltex.Infrastructure.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="Controllers\v2\" />
   </ItemGroup>
 
 </Project>

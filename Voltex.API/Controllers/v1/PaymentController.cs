@@ -1,14 +1,18 @@
-﻿using Microsoft.AspNetCore.Http;
+﻿using Asp.Versioning;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Voltex.API.Helper;
 using Voltex.Core.Entities;
 using Voltex.Core.Services;
 using static System.Runtime.InteropServices.JavaScript.JSType;
 
-namespace Voltex.API.Controllers
+namespace Voltex.API.Controllers.v1
 {
-    [Route("api/[controller]")]
+    [Route("api/v{version:apiVersion}/[controller]")]
     [ApiController]
+    [Authorize]
+    [ApiVersion("1.0")]
     public class PaymentController : ControllerBase
     {
         private readonly IPaymentService _paymentService;

@@ -1,4 +1,5 @@
-﻿using AutoMapper;
+﻿using Asp.Versioning;
+using AutoMapper;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -9,11 +10,12 @@ using Voltex.API.Helper;
 using Voltex.Core.DTOs;
 using Voltex.Core.Entities.Order;
 using Voltex.Core.Services;
-namespace Voltex.API.Controllers
+namespace Voltex.API.Controllers.v1
 {
-    [Route("api/[controller]")]
+    [Route("api/v{version:apiVersion}/[controller]")]
     [ApiController]
     [Authorize]
+    [ApiVersion("1.0")]
     public class OrderController : ControllerBase
     {
         private readonly IOrderService _orderService;

@@ -1,4 +1,5 @@
-﻿using AutoMapper;
+﻿using Asp.Versioning;
+using AutoMapper;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
@@ -12,8 +13,9 @@ using Voltex.API.Helper;
 using Voltex.Core.DTOs;
 using Voltex.Core.Entities;
 using Voltex.Core.Interfaces;
-namespace Voltex.API.Controllers
+namespace Voltex.API.Controllers.v1
 {
+    [ApiVersion("1.0")]
     public class AccountController : BaseController
     {
         public AccountController(IUnitOfWork unitOfWork, IMapper mapper) : base(unitOfWork, mapper)
@@ -136,7 +138,7 @@ namespace Voltex.API.Controllers
             });
 
         }
-
+        [Authorize]
         [HttpGet("address")]
         public async Task<IActionResult> UserAddress()
         {
@@ -146,7 +148,7 @@ namespace Voltex.API.Controllers
             return Ok(new ResponseApi<AddressDTO>(message: "Data Returned Successfully", data: result));
         }
 
-
+        [Authorize]
         [HttpPut("address")]
         public async Task<IActionResult> UpdateAddress(AddressDTO addressdto)
         {

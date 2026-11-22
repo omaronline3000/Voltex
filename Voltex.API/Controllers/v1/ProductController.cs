@@ -1,4 +1,5 @@
-﻿using AutoMapper;
+﻿using Asp.Versioning;
+using AutoMapper;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Voltex.API.Helper;
@@ -9,8 +10,9 @@ using Voltex.Core.Interfaces;
 using Voltex.Core.Services;
 using Voltex.Core.Sharing;
 
-namespace Voltex.API.Controllers
+namespace Voltex.API.Controllers.v1
 {
+    [ApiVersion("1.0")]
     public class ProductController : BaseController
     {
         private readonly IImageManagementService _imageManagementService;

@@ -1,14 +1,18 @@
-﻿using AutoMapper;
+﻿using Asp.Versioning;
+using AutoMapper;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Voltex.API.Helper;
 using Voltex.Core.DTOs;
 using Voltex.Core.Entities.Product;
 using Voltex.Core.Interfaces;
-using Voltex.API.Helper;
-namespace Voltex.API.Controllers
+namespace Voltex.API.Controllers.v1
 {
+    [ApiVersion("1.0")]
     public class CategoryController : BaseController
     {
+
         public CategoryController(IUnitOfWork unitOfWork, IMapper mapper) : base(unitOfWork, mapper)
         {
         }

@@ -1,4 +1,5 @@
-﻿using AutoMapper;
+﻿using Asp.Versioning;
+using AutoMapper;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
@@ -9,9 +10,10 @@ using Voltex.Core.DTOs;
 using Voltex.Core.Entities;
 using Voltex.Core.Interfaces;
 
-namespace Voltex.API.Controllers
+namespace Voltex.API.Controllers.v1
 {
     [Authorize]
+    [ApiVersion("1.0")]
     public class CartController : BaseController
     {
         public CartController(IUnitOfWork unitOfWork, IMapper mapper) : base(unitOfWork, mapper)
