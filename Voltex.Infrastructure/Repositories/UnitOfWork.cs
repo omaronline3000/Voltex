@@ -13,7 +13,7 @@ using Voltex.Infrastructure.Data;
 
 namespace Voltex.Infrastructure.Repositories
 {
-    internal class UnitOfWork : IUnitOfWork
+    public class UnitOfWork : IUnitOfWork
     {
         private readonly AppDbContext _context;
         private readonly UserManager<AppUser> _userManager;

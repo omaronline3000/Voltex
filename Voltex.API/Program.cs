@@ -122,6 +122,8 @@ namespace Voltex.API
                 options.ReportApiVersions = true;
                 options.ApiVersionReader = new UrlSegmentApiVersionReader();
             }).AddMvc();
+
+            
             var app = builder.Build();
 
             // ============================================> Configure the HTTP request pipeline. 

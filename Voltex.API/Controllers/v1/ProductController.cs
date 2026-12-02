@@ -27,7 +27,7 @@ namespace Voltex.API.Controllers.v1
         {
     
             var Products = await _unitOfWork.productRepository.GetAllAsync(parameters,includes: [p => p.images]);
-            _logger.LogInformation("Retrieved All Products info");
+            //_logger.LogInformation("Retrieved All Products info");
             return Ok(new ResponseApi<PagedResults<ProductDTO>>
                 (message: "Successfully Returned Data", data: Products));
 
