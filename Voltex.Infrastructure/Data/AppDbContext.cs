@@ -4,7 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Reflection;
 using System.Text;
-using Voltex.Core.Entities;
+using Voltex.Core.Entities.Auth;
 using Voltex.Core.Entities.Order;
 using Voltex.Core.Entities.Product;
 
@@ -29,6 +29,6 @@ namespace Voltex.Infrastructure.Data
         public virtual DbSet<Order> orders { get; set; }
         public virtual DbSet<OrderItem> orderItems { get; set; }
         public virtual DbSet<DeliveryMethod> deliveryMethods { get; set; }
-        //public virtual DbSet<ShippingData> shippingData { get; set; }
+        public virtual DbSet<RefreshToken>  refreshTokens{ get; set; }
     }
 }

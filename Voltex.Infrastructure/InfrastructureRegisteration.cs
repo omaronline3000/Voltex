@@ -45,7 +45,7 @@ namespace Voltex.Infrastructure
 
             services.AddDbContext<AppDbContext>(options =>
             {
-                options.UseNpgsql(configure.GetConnectionString("Postgres"));
+                options.UseLazyLoadingProxies().UseNpgsql(configure.GetConnectionString("Postgres"));
             });
 
             return services;

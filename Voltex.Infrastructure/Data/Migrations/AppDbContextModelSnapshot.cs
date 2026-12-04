@@ -18,6 +18,9 @@ namespace Voltex.Infrastructure.Data.Migrations
 #pragma warning disable 612, 618
             modelBuilder
                 .HasAnnotation("ProductVersion", "10.0.14")
+                .HasAnnotation("Proxies:ChangeTracking", false)
+                .HasAnnotation("Proxies:CheckEquality", false)
+                .HasAnnotation("Proxies:LazyLoading", true)
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -154,7 +157,7 @@ namespace Voltex.Infrastructure.Data.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
-            modelBuilder.Entity("Voltex.Core.Entities.Address", b =>
+            modelBuilder.Entity("Voltex.Core.Entities.Auth.Address", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -190,7 +193,7 @@ namespace Voltex.Infrastructure.Data.Migrations
                     b.ToTable("addresses");
                 });
 
-            modelBuilder.Entity("Voltex.Core.Entities.AppUser", b =>
+            modelBuilder.Entity("Voltex.Core.Entities.Auth.AppUser", b =>
                 {
                     b.Property<string>("Id")
                         .HasColumnType("text");
@@ -256,6 +259,44 @@ namespace Voltex.Infrastructure.Data.Migrations
                         .HasDatabaseName("UserNameIndex");
 
                     b.ToTable("AspNetUsers", (string)null);
+                });
+
+            modelBuilder.Entity("Voltex.Core.Entities.Auth.RefreshToken", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("ReplacedByToken")
+                        .HasColumnType("text");
+
+                    b.Property<DateTime?>("RevokedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Token")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Token")
+                        .IsUnique();
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("refreshTokens");
                 });
 
             modelBuilder.Entity("Voltex.Core.Entities.Order.DeliveryMethod", b =>
@@ -551,7 +592,7 @@ namespace Voltex.Infrastructure.Data.Migrations
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserClaim<string>", b =>
                 {
-                    b.HasOne("Voltex.Core.Entities.AppUser", null)
+                    b.HasOne("Voltex.Core.Entities.Auth.AppUser", null)
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -560,7 +601,7 @@ namespace Voltex.Infrastructure.Data.Migrations
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserLogin<string>", b =>
                 {
-                    b.HasOne("Voltex.Core.Entities.AppUser", null)
+                    b.HasOne("Voltex.Core.Entities.Auth.AppUser", null)
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -575,7 +616,7 @@ namespace Voltex.Infrastructure.Data.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("Voltex.Core.Entities.AppUser", null)
+                    b.HasOne("Voltex.Core.Entities.Auth.AppUser", null)
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -584,22 +625,33 @@ namespace Voltex.Infrastructure.Data.Migrations
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserToken<string>", b =>
                 {
-                    b.HasOne("Voltex.Core.Entities.AppUser", null)
+                    b.HasOne("Voltex.Core.Entities.Auth.AppUser", null)
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("Voltex.Core.Entities.Address", b =>
+            modelBuilder.Entity("Voltex.Core.Entities.Auth.Address", b =>
                 {
-                    b.HasOne("Voltex.Core.Entities.AppUser", "AppUser")
+                    b.HasOne("Voltex.Core.Entities.Auth.AppUser", "AppUser")
                         .WithOne("Address")
-                        .HasForeignKey("Voltex.Core.Entities.Address", "AppUserId")
+                        .HasForeignKey("Voltex.Core.Entities.Auth.Address", "AppUserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.Navigation("AppUser");
+                });
+
+            modelBuilder.Entity("Voltex.Core.Entities.Auth.RefreshToken", b =>
+                {
+                    b.HasOne("Voltex.Core.Entities.Auth.AppUser", "appUser")
+                        .WithMany("RefreshTokens")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("appUser");
                 });
 
             modelBuilder.Entity("Voltex.Core.Entities.Order.Order", b =>
@@ -657,10 +709,12 @@ namespace Voltex.Infrastructure.Data.Migrations
                     b.Navigation("category");
                 });
 
-            modelBuilder.Entity("Voltex.Core.Entities.AppUser", b =>
+            modelBuilder.Entity("Voltex.Core.Entities.Auth.AppUser", b =>
                 {
                     b.Navigation("Address")
                         .IsRequired();
+
+                    b.Navigation("RefreshTokens");
                 });
 
             modelBuilder.Entity("Voltex.Core.Entities.Order.DeliveryMethod", b =>

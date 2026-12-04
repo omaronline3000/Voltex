@@ -3,23 +3,34 @@ using AutoMapper;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Infrastructure;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
 using Microsoft.VisualBasic;
 using System.ComponentModel.Design;
+using System.Net;
 using System.Reflection;
 using System.Security.Claims;
 using Voltex.API.Helper;
 using Voltex.Core.DTOs;
-using Voltex.Core.Entities;
+using Voltex.Core.Entities.Auth;
 using Voltex.Core.Interfaces;
+using Voltex.Core.Services;
 namespace Voltex.API.Controllers.v1
 {
     [ApiVersion("1.0")]
     public class AccountController : BaseController
     {
-        public AccountController(IUnitOfWork unitOfWork, IMapper mapper) : base(unitOfWork, mapper)
+        private readonly IConfiguration _configuration;
+        private readonly UserManager<AppUser> _userManager;
+        private readonly IGenerateTokenService _generateToken;
+        public AccountController(IUnitOfWork unitOfWork, IMapper mapper, IConfiguration configuration, UserManager<AppUser> userManager, IGenerateTokenService generateToken) : base(unitOfWork, mapper)
         {
+            _configuration = configuration;
+            _userManager = userManager;
+            _generateToken = generateToken;
         }
 
         [HttpGet("IsAuth")]
@@ -57,27 +68,154 @@ namespace Voltex.API.Controllers.v1
         [HttpPost("login")]
         public async Task<IActionResult> Login(LoginDTO data) {
 
-            var res = await _unitOfWork.authentication.LoginAsync(data);
-            if (res.StartsWith("Please"))
+             var  result =  await _unitOfWork.authentication.LoginAsync(data);
+            if (result is null)
             {
-                return BadRequest(new ProblemDetails()
+                return Unauthorized(new ProblemDetails()
                 {
-                    Status = StatusCodes.Status400BadRequest,
-                    Title = "Bad Request",
-                    Detail = res
+                    Status = StatusCodes.Status401Unauthorized,
+                    Title = "Unauthorized",
+                    Detail = "Email or Password are invalid"
                 });
             }
-            Response.Cookies.Append("token", res, new CookieOptions()
+            var (access, refresh) = result.Value;
+            (string, string)? tokens = result;
+            Response.Cookies.Append("token", access, new CookieOptions()
             {
                 HttpOnly = true,
                 Secure = true,
                 Domain = "localhost",
                 SameSite = SameSiteMode.Strict,
                 IsEssential = true,
-                Expires = DateTime.Now.AddHours(1)
+                Expires = DateTime.UtcNow.AddMinutes(double.Parse(_configuration["JWT:AccessTokenExpirationPeriod"]!))
             });
+
+            Response.Cookies.Append("X-RefreshToken", refresh, new CookieOptions()
+            {
+                HttpOnly = true,
+                Secure = true,
+                Domain = "localhost",
+                SameSite = SameSiteMode.Strict,
+                IsEssential = true,
+                Expires = DateTime.UtcNow.AddDays(double.Parse(_configuration["JWT:RefreshTokenExpirationPeriod"]!))
+            });
+
+
             return Ok(new { message = "Logged in successfully" });
         }
+
+        [HttpPost("refresh-token")]
+        public async Task<IActionResult> RefreshToken()
+        {
+            var refreshtoken = Request.Cookies["X-RefreshToken"];
+            var accesstoken = Request.Cookies["token"];
+            if(accesstoken is null || refreshtoken is null)
+            {
+                return Unauthorized(new ProblemDetails()
+                {
+                    Status = StatusCodes.Status401Unauthorized,
+                    Title = "Unauthorized",
+                    Detail = "the token is missing"
+                });
+            }
+
+            var user = await _userManager.Users.SingleOrDefaultAsync(u => u.RefreshTokens.Any(r => r.Token == refreshtoken));
+
+            if(user is null)
+            {
+                return Unauthorized(new ProblemDetails()
+                {
+                    Status = StatusCodes.Status401Unauthorized,
+                    Title = "Unauthorized",
+                    Detail = "the refresh token is invalid"
+                });
+            }
+            var existingToken = user.RefreshTokens.Single(r => r.Token == refreshtoken);
+
+            if (!existingToken.IsActive)
+            {
+                return Unauthorized(new ProblemDetails()
+                {
+                    Status = StatusCodes.Status401Unauthorized,
+                    Title = "Unauthorized",
+                    Detail = "Refresh Token is inactive"
+                });
+            }
+            
+            existingToken.ExpiresAt = DateTime.UtcNow;
+            existingToken.RevokedAt = DateTime.UtcNow;
+            var newRefresh = _generateToken.GenerateRefreshToken();
+            existingToken.ReplacedByToken = newRefresh.Token;
+            user.RefreshTokens.Add(newRefresh);
+            await _userManager.UpdateAsync(user);
+
+            var newAccess = _generateToken.CreateAndGetToken(user);
+
+            Response.Cookies.Append("token", newAccess, new CookieOptions()
+            {
+                HttpOnly = true,
+                Secure = true,
+                Domain = "localhost",
+                SameSite = SameSiteMode.Strict,
+                IsEssential = true,
+                Expires = DateTime.UtcNow.AddMinutes(double.Parse(_configuration["JWT:AccessTokenExpirationPeriod"]!))
+            });
+
+            Response.Cookies.Append("X-RefreshToken", newRefresh.Token, new CookieOptions()
+            {
+                HttpOnly = true,
+                Secure = true,
+                Domain = "localhost",
+                SameSite = SameSiteMode.Strict,
+                IsEssential = true,
+                Expires = DateTime.UtcNow.AddDays(double.Parse(_configuration["JWT:RefreshTokenExpirationPeriod"]!))
+            });
+
+            return Ok(new { message = "Refreshed Successfully" });
+        }
+
+        [HttpPost("revoke")]
+        public async Task<IActionResult> Revoke()
+        {
+            var refreshtoken = Request.Cookies["X-RefreshToken"];
+            if (refreshtoken is null)
+            {
+                return Unauthorized(new ProblemDetails()
+                {
+                    Status = StatusCodes.Status401Unauthorized,
+                    Title = "Unauthorized",
+                    Detail = "the token is missing"
+                });
+            }
+
+            var user = await _userManager.Users.SingleOrDefaultAsync(u => u.RefreshTokens.Any(r => r.Token == refreshtoken));
+
+            if (user is null)
+            {
+                return NotFound(new ProblemDetails()
+                {
+                    Status = StatusCodes.Status404NotFound,
+                    Title = "NotFound",
+                    Detail = "Not Found this token"
+                });
+            }
+            var existingToken = user.RefreshTokens.Single(r => r.Token == refreshtoken);
+
+            if (!existingToken.IsActive)
+            {
+                return BadRequest(new ProblemDetails()
+                {
+                    Status = StatusCodes.Status400BadRequest,
+                    Title = "Bad Request",
+                    Detail = "Refresh Token is inactive"
+                });
+            }
+
+            existingToken.RevokedAt = DateTime.UtcNow;
+            await _userManager.UpdateAsync(user);
+            return NoContent();
+        }
+
 
         [HttpPost("confirm-email")]
         public async Task<IActionResult> ConfirmEmail(ActiveEmailDTO emailDTO)

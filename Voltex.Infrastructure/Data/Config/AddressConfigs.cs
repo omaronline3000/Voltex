@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using System;
 using System.Collections.Generic;
 using System.Text;
-using Voltex.Core.Entities;
+using Voltex.Core.Entities.Auth;
 
 namespace Voltex.Infrastructure.Data.Config
 {

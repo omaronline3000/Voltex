@@ -4,8 +4,9 @@ using System;
 using System.Collections.Generic;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
+using System.Security.Cryptography;
 using System.Text;
-using Voltex.Core.Entities;
+using Voltex.Core.Entities.Auth;
 using Voltex.Core.Services;
 
 namespace Voltex.Infrastructure.Services
@@ -45,7 +46,7 @@ namespace Voltex.Infrastructure.Services
                 issuer: _configuration["JWT:Issuer"],
                 audience: _configuration["JWT:Audience"],
                 claims: Claims,
-                expires: DateTime.Now.AddHours(1),
+                expires: DateTime.UtcNow.AddMinutes(double.Parse(_configuration["JWT:AccessTokenExpirationPeriod"]!)),
                 signingCredentials: cred
 
                 );
@@ -53,6 +54,18 @@ namespace Voltex.Infrastructure.Services
             // Generate and Return the Token
             var token = new JwtSecurityTokenHandler().WriteToken(jwt);
             return token;
+        }
+
+        public RefreshToken GenerateRefreshToken()
+        {
+            var token = RandomNumberGenerator.GetBytes(32);
+
+            var Token = new RefreshToken()
+            {
+                Token = Convert.ToBase64String(token),
+                ExpiresAt = DateTime.UtcNow.AddDays(double.Parse(_configuration["JWT:RefreshTokenExpirationPeriod"]!))
+            };
+            return Token;
         }
     }
 }

@@ -14,7 +14,7 @@ using System.Text;
 using System.Text.Json.Serialization;
 using System.Threading.RateLimiting;
 using Voltex.API.Middlewares;
-using Voltex.Core.Entities;
+using Voltex.Core.Entities.Auth;
 using Voltex.Core.Services;
 using Voltex.Infrastructure;
 using Voltex.Infrastructure.Data;
@@ -42,6 +42,7 @@ namespace Voltex.API
             builder.Services.AddAutoMapper(
                 cfg => { },
                 AppDomain.CurrentDomain.GetAssemblies());
+
             builder.Services.AddIdentity<AppUser, IdentityRole>()
                 .AddEntityFrameworkStores<AppDbContext>()
                 .AddDefaultTokenProviders();

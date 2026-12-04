@@ -11,7 +11,7 @@ using System.Runtime.InteropServices;
 using System.Security.Claims;
 using System.Text;
 using Voltex.Core.DTOs;
-using Voltex.Core.Entities;
+using Voltex.Core.Entities.Auth;
 using Voltex.Core.Interfaces;
 using Voltex.Core.Services;
 using Voltex.Core.Sharing;
@@ -72,25 +72,36 @@ namespace Voltex.Infrastructure.Repositories
             return "Done";
         }
 
-        public async Task<string> LoginAsync(LoginDTO info)
+
+        public async Task<(string access ,string refresh)?> LoginAsync(LoginDTO info)
         {
             var user = await _userManager.FindByEmailAsync(info.Email);
-            if(user is null)
+      
+            if (user is null || 
+                !(await _signInManager.CheckPasswordSignInAsync(user, info.Password, true)).Succeeded
+                )
             {
-                return "Please Register First";
+                return null;
             }
-            //if (!user.EmailConfirmed)
-            //{
-            //    await SendConfirmationMailAsync(user.Email!, await _userManager.GenerateEmailConfirmationTokenAsync(user));
-            //    return "Please confirm your account first, We have send you an email";
-            //}
-            var res = await _signInManager.CheckPasswordSignInAsync(user, info.Password,true);
-            if (!res.Succeeded)
+
+            string refresh;
+            if (user.RefreshTokens.Any(r => r.IsActive))
             {
-                return "Please enter valid email and password";
+                var refreshToken = user.RefreshTokens.FirstOrDefault(r => r.IsActive);
+                refresh = refreshToken!.Token;
+                user.RefreshTokens.Add(refreshToken);
             }
-            // JWT token
-            return _generateToken.CreateAndGetToken(user);
+            else
+            {
+                var refreshToken = _generateToken.GenerateRefreshToken();
+                refresh = refreshToken.Token;
+                user.RefreshTokens.Add(refreshToken);
+            }
+            await _userManager.UpdateAsync(user);
+             
+            var access = _generateToken.CreateAndGetToken(user);
+
+            return (access, refresh);
 
         }
 

@@ -1,6 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations.Schema;
 
-namespace Voltex.Core.Entities
+namespace Voltex.Core.Entities.Auth
 {
     public class Address:BaseEntity<int>
     {
