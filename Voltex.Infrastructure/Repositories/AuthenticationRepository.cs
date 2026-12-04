@@ -1,7 +1,9 @@
-﻿using Microsoft.AspNetCore.Identity;
+﻿using Castle.Core.Logging;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.Infrastructure;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Logging;
 using Microsoft.IdentityModel.Tokens;
 using System;
 using System.Collections.Generic;
@@ -26,7 +28,8 @@ namespace Voltex.Infrastructure.Repositories
         private readonly IEmailService _emailService;
         private readonly IConfiguration _configuration;
         private readonly IGenerateTokenService _generateToken;
-        public AuthenticationRepository(UserManager<AppUser> userManager, SignInManager<AppUser> signInManager, IEmailService emailService, IConfiguration configuration, IGenerateTokenService generateToken, AppDbContext context)
+        private readonly ILogger<AuthenticationRepository> _logger;
+        public AuthenticationRepository(UserManager<AppUser> userManager, SignInManager<AppUser> signInManager, IEmailService emailService, IConfiguration configuration, IGenerateTokenService generateToken, AppDbContext context, ILogger<AuthenticationRepository> logger)
         {
             _userManager = userManager;
             _signInManager = signInManager;
@@ -34,6 +37,7 @@ namespace Voltex.Infrastructure.Repositories
             _configuration = configuration;
             _generateToken = generateToken;
             _context = context;
+            _logger = logger;
         }
         public async Task<string> RegisterAsync(RegisterDTO info)
         {
@@ -84,21 +88,17 @@ namespace Voltex.Infrastructure.Repositories
                 return null;
             }
 
-            string refresh;
-            if (user.RefreshTokens.Any(r => r.IsActive))
+            var refreshToken = _generateToken.GenerateRefreshToken();
+            string refresh = refreshToken.Token;
+            user.RefreshTokens.Add(refreshToken);
+
+            var res = await _userManager.UpdateAsync(user);
+            if (!res.Succeeded)
             {
-                var refreshToken = user.RefreshTokens.FirstOrDefault(r => r.IsActive);
-                refresh = refreshToken!.Token;
-                user.RefreshTokens.Add(refreshToken);
+                _logger.LogError("User Updates Failed while creating new refresh token");
+                throw new Exception("User Updates Falied");
             }
-            else
-            {
-                var refreshToken = _generateToken.GenerateRefreshToken();
-                refresh = refreshToken.Token;
-                user.RefreshTokens.Add(refreshToken);
-            }
-            await _userManager.UpdateAsync(user);
-             
+
             var access = _generateToken.CreateAndGetToken(user);
 
             return (access, refresh);

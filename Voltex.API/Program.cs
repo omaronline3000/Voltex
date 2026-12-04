@@ -43,7 +43,10 @@ namespace Voltex.API
                 cfg => { },
                 AppDomain.CurrentDomain.GetAssemblies());
 
-            builder.Services.AddIdentity<AppUser, IdentityRole>()
+            builder.Services.AddIdentity<AppUser, IdentityRole>( options=>
+            {
+                options.User.RequireUniqueEmail = true;
+            })
                 .AddEntityFrameworkStores<AppDbContext>()
                 .AddDefaultTokenProviders();
 
@@ -160,7 +163,7 @@ namespace Voltex.API
             });
             app.UseCors("Default Policy");
             app.UseStatusCodePages();
-
+            app.UseAuthentication();
             app.UseAuthorization();
 
             app.UseRateLimiter();

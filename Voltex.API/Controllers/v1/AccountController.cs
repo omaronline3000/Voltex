@@ -26,11 +26,13 @@ namespace Voltex.API.Controllers.v1
         private readonly IConfiguration _configuration;
         private readonly UserManager<AppUser> _userManager;
         private readonly IGenerateTokenService _generateToken;
-        public AccountController(IUnitOfWork unitOfWork, IMapper mapper, IConfiguration configuration, UserManager<AppUser> userManager, IGenerateTokenService generateToken) : base(unitOfWork, mapper)
+        private readonly ILogger<AccountController> _logger;
+        public AccountController(IUnitOfWork unitOfWork, IMapper mapper, IConfiguration configuration, UserManager<AppUser> userManager, IGenerateTokenService generateToken, ILogger<AccountController> logger) : base(unitOfWork, mapper)
         {
             _configuration = configuration;
             _userManager = userManager;
             _generateToken = generateToken;
+            _logger = logger;
         }
 
         [HttpGet("IsAuth")]
@@ -147,7 +149,13 @@ namespace Voltex.API.Controllers.v1
             var newRefresh = _generateToken.GenerateRefreshToken();
             existingToken.ReplacedByToken = newRefresh.Token;
             user.RefreshTokens.Add(newRefresh);
-            await _userManager.UpdateAsync(user);
+            var res = await _userManager.UpdateAsync(user);
+
+            if (!res.Succeeded)
+            {
+                _logger.LogError("User Updates Failed while creating new refresh token");
+                throw new Exception("User Updates Falied");
+            }
 
             var newAccess = _generateToken.CreateAndGetToken(user);
 
@@ -212,7 +220,15 @@ namespace Voltex.API.Controllers.v1
             }
 
             existingToken.RevokedAt = DateTime.UtcNow;
-            await _userManager.UpdateAsync(user);
+            var res = await _userManager.UpdateAsync(user);
+            if (!res.Succeeded)
+            {
+                _logger.LogError("User Updates Failed while revoking refresh token");
+                throw new Exception("User Updates Falied");
+            }
+            Response.Cookies.Delete("token");
+            Response.Cookies.Delete("X-RefreshToken");
+
             return NoContent();
         }
 

@@ -13,8 +13,8 @@ namespace Voltex.Core.Entities.Auth
         public DateTime ExpiresAt { get; set; }
         public DateTime? RevokedAt { get; set; }
         public string? ReplacedByToken { get; set; }
-        public bool IsActive => ExpiresAt >= DateTime.UtcNow;
-        public bool IsExpires => RevokedAt == null && !IsActive;
+        public bool IsExpires => DateTime.UtcNow >= ExpiresAt;
+        public bool IsActive => RevokedAt is null && !IsExpires;
 
         [ForeignKey("UserId")]
         public string UserId { get; set; }
