@@ -110,8 +110,7 @@ namespace Voltex.API.Controllers.v1
         public async Task<IActionResult> RefreshToken()
         {
             var refreshtoken = Request.Cookies["X-RefreshToken"];
-            var accesstoken = Request.Cookies["token"];
-            if(accesstoken is null || refreshtoken is null)
+            if(refreshtoken is null)
             {
                 return Unauthorized(new ProblemDetails()
                 {
@@ -273,7 +272,10 @@ namespace Voltex.API.Controllers.v1
             var res = await _unitOfWork.authentication.ResetPasswordAsync(resetPassword);
             if(res == "Password Reset Successfully")
             {
+
                 return Ok(new { message = res });
+
+
             }
             else if(res == "This user is not exist")
             {
