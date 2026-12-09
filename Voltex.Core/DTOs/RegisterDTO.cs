@@ -17,6 +17,7 @@ namespace Voltex.Core.DTOs
         public string UserName { get; set; }
         public string DisplayName { get; set; }
         public AddressDTO Address { get; set; }
+        public string Role { get; set; }
         
     }
     public record ResetPasswordDTO : LoginDTO

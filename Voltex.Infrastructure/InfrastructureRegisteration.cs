@@ -26,9 +26,9 @@ namespace Voltex.Infrastructure
             services.Configure<EmailSettings>(configure.GetSection("EmailSettings"));
             services.AddScoped<IEmailService, EmailService>();
             services.AddScoped<IGenerateTokenService, GenerateTokenService>();
-            services.AddScoped<IPaymentService, PaymentService>();
+            //services.AddScoped<IPaymentService, PaymentService>();
             services.AddScoped<IOrderService, OrderService>();
-
+            services.AddScoped<IdentitySeeder>();
             // Regisetr File Uploading Service
             var webRoot = Path.Combine(Directory.GetCurrentDirectory(),"wwwroot");
             Directory.CreateDirectory(webRoot);

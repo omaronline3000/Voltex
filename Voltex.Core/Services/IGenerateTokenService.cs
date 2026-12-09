@@ -7,7 +7,7 @@ namespace Voltex.Core.Services
 {
     public interface IGenerateTokenService
     {
-        string CreateAndGetToken(AppUser user);
+        string CreateAndGetToken(AppUser user, List<string>? roles);
         RefreshToken GenerateRefreshToken();
     }
 }

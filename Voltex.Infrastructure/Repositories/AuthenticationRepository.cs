@@ -70,6 +70,11 @@ namespace Voltex.Infrastructure.Repositories
             {
                 return res.Errors.ToList()[0].Description;
             }
+            var roleResult = await _userManager.AddToRoleAsync(user, "User");
+            if (!roleResult.Succeeded)
+            {
+                return roleResult.Errors.ToList()[0].Description;
+            }
             //var token = await _userManager.GenerateEmailConfirmationTokenAsync(user);
             //await SendConfirmationMailAsync(user.Email,token);
 
@@ -80,13 +85,13 @@ namespace Voltex.Infrastructure.Repositories
         public async Task<(string access ,string refresh)?> LoginAsync(LoginDTO info)
         {
             var user = await _userManager.FindByEmailAsync(info.Email);
-      
             if (user is null || 
                 !(await _signInManager.CheckPasswordSignInAsync(user, info.Password, true)).Succeeded
                 )
             {
                 return null;
             }
+            var roles = await _userManager.GetRolesAsync(user);
 
             var refreshToken = _generateToken.GenerateRefreshToken();
             string refresh = refreshToken.Token;
@@ -99,7 +104,7 @@ namespace Voltex.Infrastructure.Repositories
                 throw new Exception("User Updates Falied");
             }
 
-            var access = _generateToken.CreateAndGetToken(user);
+            var access = _generateToken.CreateAndGetToken(user, (List<string>?)roles);
 
             return (access, refresh);
 

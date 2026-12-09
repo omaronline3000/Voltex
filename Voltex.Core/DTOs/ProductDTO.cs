@@ -13,6 +13,7 @@ namespace Voltex.Core.DTOs
         public string Description { get; set; } = string.Empty;
         public decimal OldPrice { get; set; }
         public decimal NewPrice { get; set; }
+        public int Stock { get; set; }
         public string CategoryName { get; set; } = string.Empty;
         public List<ImageDTO> images { get; set; } = [];
     }
@@ -23,6 +24,7 @@ namespace Voltex.Core.DTOs
         public string Description { get; set; }
         public decimal OldPrice { get; set; }
         public decimal NewPrice { get; set; }
+        public int Stock { get; set; }
         public int CategoryId { get; set; }
         public IFormFileCollection Images { set; get; }
     }

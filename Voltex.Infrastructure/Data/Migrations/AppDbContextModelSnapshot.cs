@@ -49,6 +49,22 @@ namespace Voltex.Infrastructure.Data.Migrations
                         .HasDatabaseName("RoleNameIndex");
 
                     b.ToTable("AspNetRoles", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = "11111111-1111-1111-1111-111111111111",
+                            ConcurrencyStamp = "76c43323-941e-4b8b-ab95-3ca0b64d041e",
+                            Name = "Admin",
+                            NormalizedName = "ADMIN"
+                        },
+                        new
+                        {
+                            Id = "22222222-2222-2222-2222-222222222222",
+                            ConcurrencyStamp = "9d59661f-b911-4d4d-bf9e-dd5bce1ca64c",
+                            Name = "User",
+                            NormalizedName = "USER"
+                        });
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
@@ -375,9 +391,6 @@ namespace Voltex.Infrastructure.Data.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.Property<string>("PaymentIntentId")
-                        .HasColumnType("text");
-
                     b.Property<decimal>("SubTotal")
                         .HasColumnType("decimal(18,2)");
 
@@ -563,6 +576,9 @@ namespace Voltex.Infrastructure.Data.Migrations
                     b.Property<decimal>("OldPrice")
                         .HasColumnType("decimal(18,2)");
 
+                    b.Property<int>("Stock")
+                        .HasColumnType("integer");
+
                     b.HasKey("Id");
 
                     b.HasIndex("CategoryId");
@@ -577,7 +593,8 @@ namespace Voltex.Infrastructure.Data.Migrations
                             Description = "Test Description",
                             Name = "TestProducts",
                             NewPrice = 100.00m,
-                            OldPrice = 182.12m
+                            OldPrice = 182.12m,
+                            Stock = 0
                         });
                 });
 

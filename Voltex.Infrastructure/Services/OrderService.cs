@@ -5,6 +5,7 @@ using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
+using System.Security.Claims;
 using System.Text;
 using Voltex.Core.DTOs;
 using Voltex.Core.Entities;
@@ -22,20 +23,27 @@ namespace Voltex.Infrastructure.Services
         private readonly IUnitOfWork _unitOfWork;
         private readonly IMapper _mapper;
         private readonly UserManager<AppUser> _userManager;
-        private readonly IPaymentService _paymentService;
-        public OrderService(IMapper mapper, AppDbContext context, IUnitOfWork unitOfWork, UserManager<AppUser> userManager, IPaymentService paymentService)
+
+        public OrderService(IMapper mapper, AppDbContext context, IUnitOfWork unitOfWork, UserManager<AppUser> userManager)
         {
             _mapper = mapper;
             _context = context;
             _unitOfWork = unitOfWork;
             _userManager = userManager;
-            _paymentService = paymentService;
         }
 
-        public async Task<OrderDTO> CreateOrderAsync(AddOrderDTO orderDTO , string buyerEmail)
+        public async Task<(string , OrderDTO)> CreateOrderAsync(AddOrderDTO orderDTO , string buyerEmail)
         {
             var Cart = await _unitOfWork.cartRepository.GetCartAsync(orderDTO.CartId);
+            if (Cart is null)
+                return ("Cart not Exists",null!);
             var OrderItems = new List<OrderItem>();
+
+            //check for existance and availabilty
+            var (state, message) = await _unitOfWork.cartRepository.CheckItemsExistance(Cart);
+
+            if(!state)
+                return(message , null!);
 
             foreach(var item in Cart.Items)
             {
@@ -47,19 +55,19 @@ namespace Voltex.Infrastructure.Services
 
             decimal subtotal = OrderItems.Sum(o => o.Price * o.Quantity);
             var deliveryMethod = await _context.deliveryMethods.FindAsync(orderDTO.deliveryMethodId);
+            
+            if (deliveryMethod is null) 
+                return ("DeliveryMethod not Exists",null!);
+
             var shippingData = _mapper.Map<ShippingData>(orderDTO.shipdata);
 
-            var ExistingOrder = await _context.orders.FirstOrDefaultAsync(o => o.PaymentIntentId == Cart.PaymentIntentId);
-            if(ExistingOrder is not null)
-            {
-                await _unitOfWork.orderRepository.DeleteAsync(ExistingOrder);
-                await _paymentService.CreateOrUpdatePaymentAsync(Cart.Id , deliveryMethod.Id);
-            }
-            var order = new Order(buyerEmail, subtotal, shippingData, deliveryMethod,OrderItems,Cart.PaymentIntentId);
+            var order = new Order(buyerEmail, subtotal, shippingData, deliveryMethod,OrderItems);
+            
             await _unitOfWork.orderRepository.AddAsync(order);
-            //await _unitOfWork.cartRepository.DeleteCartAsync(orderDTO.CartId);
+            await _unitOfWork.cartRepository.DeleteCartAsync(orderDTO.CartId);
+            
             var Orderdto = _mapper.Map<OrderDTO>(order);
-            return Orderdto;
+            return (null!,Orderdto);
 
         }
 

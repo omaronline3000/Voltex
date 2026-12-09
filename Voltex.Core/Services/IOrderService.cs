@@ -10,7 +10,7 @@ namespace Voltex.Core.Services
 {
     public interface IOrderService
     {
-        Task<OrderDTO> CreateOrderAsync(AddOrderDTO orderDTO , string buyerEmail);
+        Task<(string, OrderDTO)> CreateOrderAsync(AddOrderDTO orderDTO , string buyerEmail);
         Task<IReadOnlyList<OrderDTO>> GetAllOrdersAsync(string buyerMail);
         Task<OrderDTO> GetOrderByIdAsync(int id, string buyerMail);
         Task<IReadOnlyList<DeliveryMethod>> GetDeliveryMethodsAsync();

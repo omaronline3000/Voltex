@@ -10,6 +10,7 @@ using Voltex.Core.Interfaces;
 namespace Voltex.API.Controllers.v1
 {
     [ApiVersion("1.0")]
+    [Authorize(Roles = "Admin")]
     public class CategoryController : BaseController
     {
 

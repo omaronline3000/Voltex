@@ -23,7 +23,7 @@ namespace Voltex.API
 {
     public class Program
     {
-        public static void Main(string[] args)
+        public async static Task Main(string[] args)
         {
             var builder = WebApplication.CreateBuilder(args);
 
@@ -129,6 +129,14 @@ namespace Voltex.API
 
             
             var app = builder.Build();
+
+            using (var scope = app.Services.CreateScope())
+            {
+                var seeder = scope.ServiceProvider
+                    .GetRequiredService<IdentitySeeder>();
+
+                await seeder.SeedAdminAsync();
+            }
 
             // ============================================> Configure the HTTP request pipeline. 
 

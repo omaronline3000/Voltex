@@ -1,6 +1,6 @@
-﻿namespace Voltex.Core.Entities.Order
+﻿namespace Voltex.Core.Sharing
 {
-    public enum Status
+    public enum PaymentStatus
     {
         Pending,
         PaymentSucceeded,

@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Logging;
 using StackExchange.Redis;
 using System;
 using System.Collections.Generic;
@@ -22,7 +23,7 @@ namespace Voltex.Infrastructure.Repositories
         private readonly IEmailService _emailService;
         private readonly IGenerateTokenService _generateToken;
         private readonly IConfiguration _configuration;
-
+        private readonly ILogger<AuthenticationRepository> _authenticatinoRepositoryLogger;
         public ICategoryRepository categoryRepository { get; }
 
         public IProductRepository productRepository  {get;}
@@ -34,7 +35,7 @@ namespace Voltex.Infrastructure.Repositories
         public IOrderRepository orderRepository { get; }
         public IShippingDataRepository shippingDataRepository { get; }
         public UnitOfWork(AppDbContext context, IConnectionMultiplexer connection, UserManager<AppUser> userManager,
-            SignInManager<AppUser> signInManager, IEmailService emailService, IGenerateTokenService generateToken, IConfiguration configuration)
+            SignInManager<AppUser> signInManager, IEmailService emailService, IGenerateTokenService generateToken, IConfiguration configuration, ILogger<AuthenticationRepository> authenticatinoRepositoryLogger)
         {
             _context = context;
             _connect = connection;
@@ -43,16 +44,18 @@ namespace Voltex.Infrastructure.Repositories
             _emailService = emailService;
             _generateToken = generateToken;
             _configuration = configuration;
+            _authenticatinoRepositoryLogger = authenticatinoRepositoryLogger;
 
             categoryRepository = new CategoryRepository(_context);
             productRepository = new ProductRepository(_context);
             imageRepository = new ImageRepository(_context);
-            cartRepository = new CartRepository(_connect);
+            cartRepository = new CartRepository(_connect , _context);
             authentication = new AuthenticationRepository
                 (_userManager, _signInManager,
-                _emailService, _configuration, _generateToken, _context);
+                _emailService, _configuration, _generateToken, _context, _authenticatinoRepositoryLogger);
             orderRepository = new OrderRepository(_context);
             shippingDataRepository = new ShippingDataRepository(_context);
+            
         }
 
     }

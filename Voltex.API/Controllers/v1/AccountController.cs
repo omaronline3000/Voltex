@@ -12,6 +12,7 @@ using Microsoft.VisualBasic;
 using System.ComponentModel.Design;
 using System.Net;
 using System.Reflection;
+using System.Runtime.InteropServices;
 using System.Security.Claims;
 using Voltex.API.Helper;
 using Voltex.Core.DTOs;
@@ -107,6 +108,7 @@ namespace Voltex.API.Controllers.v1
         }
 
         [HttpPost("refresh-token")]
+        [Authorize(Roles = "Admin,User")]
         public async Task<IActionResult> RefreshToken()
         {
             var refreshtoken = Request.Cookies["X-RefreshToken"];
@@ -156,7 +158,9 @@ namespace Voltex.API.Controllers.v1
                 throw new Exception("User Updates Falied");
             }
 
-            var newAccess = _generateToken.CreateAndGetToken(user);
+            var roles = await _userManager.GetRolesAsync(user);
+
+            var newAccess = _generateToken.CreateAndGetToken(user,(List<string>?)roles);
 
             Response.Cookies.Append("token", newAccess, new CookieOptions()
             {
@@ -182,6 +186,7 @@ namespace Voltex.API.Controllers.v1
         }
 
         [HttpPost("revoke")]
+        [Authorize(Roles = "Admin,User")]
         public async Task<IActionResult> Revoke()
         {
             var refreshtoken = Request.Cookies["X-RefreshToken"];
@@ -244,13 +249,14 @@ namespace Voltex.API.Controllers.v1
             }
             return NotFound(new ProblemDetails()
             {
-                Status = StatusCodes.Status400BadRequest,
+                Status = StatusCodes.Status404NotFound,
                 Title = "Not Found",
                 Detail = "Email is not exist"
             });
 
         }
         [HttpGet("forget-password")]
+        [Authorize(Roles = "Admin,User")]
         public async Task<IActionResult> ForgetPassword(string email)
         {
             var res = await _unitOfWork.authentication.SendResetPasswordEmailAsync(email);
@@ -260,13 +266,14 @@ namespace Voltex.API.Controllers.v1
             }
             return NotFound(new ProblemDetails()
             {
-                Status = StatusCodes.Status400BadRequest,
+                Status = StatusCodes.Status404NotFound,
                 Title = "Not Found",
                 Detail = "This email is not exist"
             });
         }
 
         [HttpPost("reset-password")]
+        [Authorize(Roles = "Admin,User")]
         public async Task<IActionResult> ResetPassword(ResetPasswordDTO resetPassword)
         {
             var res = await _unitOfWork.authentication.ResetPasswordAsync(resetPassword);
@@ -281,7 +288,7 @@ namespace Voltex.API.Controllers.v1
             {
                 return NotFound(new ProblemDetails()
                 {
-                    Status = StatusCodes.Status400BadRequest,
+                    Status = StatusCodes.Status404NotFound,
                     Title = "Not Found",
                     Detail = res
                 });
@@ -294,32 +301,31 @@ namespace Voltex.API.Controllers.v1
             });
 
         }
-        [Authorize]
-        [HttpGet("address")]
-        public async Task<IActionResult> UserAddress()
+        [HttpPost("make-admin")]
+        [Authorize(Roles = "Admin")]
+        public async Task<IActionResult> MakeUserAdmin(string id)
         {
-            var email = User.FindFirst(ClaimTypes.Email)?.Value;
-            var address = await _unitOfWork.authentication.GetUserAddressAsync(email);
-            var result = _mapper.Map<AddressDTO>(address);
-            return Ok(new ResponseApi<AddressDTO>(message: "Data Returned Successfully", data: result));
-        }
-
-        [Authorize]
-        [HttpPut("address")]
-        public async Task<IActionResult> UpdateAddress(AddressDTO addressdto)
-        {
-            var email = User.FindFirst(ClaimTypes.Email)?.Value;
-            var address = _mapper.Map<Address>(addressdto);
-            var res = await _unitOfWork.authentication.UpdateAddressAsync(email, address);
-            if (res)
+            var TargetUser = await _userManager.FindByIdAsync(id);
+            if(TargetUser is null)
             {
-                return Ok(new { message = "Address Upaded Successfully" });
+                return NotFound(new ProblemDetails()
+                {
+                    Status = StatusCodes.Status400BadRequest,
+                    Title = "Not Found",
+                    Detail = "Not Found User"
+                }); 
             }
-            return BadRequest(new ProblemDetails()
+          var res = await _userManager.AddToRoleAsync(TargetUser, "Admin");
+            if (!res.Succeeded)
             {
-                Status = StatusCodes.Status400BadRequest,
-                Title = "Bad Request"
-            });
+                return BadRequest(new ProblemDetails()
+                {
+                    Status = StatusCodes.Status400BadRequest,
+                    Title = "Bad Request",
+                    Detail = res.Errors.ToList()[0].Description
+                });
+            }
+            return NoContent();
         }
     }
 }

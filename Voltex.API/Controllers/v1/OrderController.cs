@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion.Internal;
 using Microsoft.IdentityModel.Tokens;
+using System.Reflection.Metadata.Ecma335;
 using System.Security.Claims;
 using Voltex.API.Helper;
 using Voltex.Core.DTOs;
@@ -14,7 +15,7 @@ namespace Voltex.API.Controllers.v1
 {
     [Route("api/v{version:apiVersion}/[controller]")]
     [ApiController]
-    [Authorize]
+    [Authorize(Roles = "Admin,User")]
     [ApiVersion("1.0")]
     public class OrderController : ControllerBase
     {
@@ -29,14 +30,26 @@ namespace Voltex.API.Controllers.v1
         [HttpPost]
         public async Task<IActionResult> Create(AddOrderDTO orderdto)
         {
-            string email = User.FindFirst(ClaimTypes.Email)?.Value;
-            var order = await _orderService.CreateOrderAsync(orderdto, email);
-            return StatusCode(statusCode: StatusCodes.Status201Created, new { message = "Order Created Successfully", data = order });
+            string email = User.FindFirst(ClaimTypes.Email)?.Value!;
+            if (User.FindFirst(ClaimTypes.NameIdentifier)!.Value != orderdto.CartId)
+            {
+                return Forbid();
+            }
+            var (err , order) = await _orderService.CreateOrderAsync(orderdto, email);
+            if (string.IsNullOrEmpty(err))
+                return BadRequest(new ProblemDetails()
+                {
+                    Status = StatusCodes.Status400BadRequest,
+                    Title = "Bad Request",
+                    Detail = err
+                });
+            
+            return CreatedAtAction(nameof(GetById), new ResponseApi<OrderDTO>(message: "Order Created Successfully" , data: order));
         }
         [HttpGet]
         public async Task<IActionResult> GetAll()
         {
-            string email = User.FindFirst(ClaimTypes.Email)?.Value;
+            string email = User.FindFirst(ClaimTypes.Email)?.Value!;
             var order = await _orderService.GetAllOrdersAsync(email);
             return Ok(new ResponseApi<IReadOnlyList<OrderDTO>>(message: "Data Returned Successfully", data: order));
         }

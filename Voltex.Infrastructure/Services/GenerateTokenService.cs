@@ -18,16 +18,21 @@ namespace Voltex.Infrastructure.Services
         {
             _configuration = configuration;
         }
-        public string CreateAndGetToken(AppUser user)
+        public string CreateAndGetToken(AppUser user, List<string>? roles)
         {
             // Claims
             List<Claim> Claims = new();
             Claims.Add(new Claim(ClaimTypes.NameIdentifier, user.Id));
             Claims.Add(new Claim(ClaimTypes.Name, user.UserName!));
             Claims.Add(new Claim(ClaimTypes.Email, user.Email!));
-            // Claims.Add(new Claim(ClaimTypes.Role, "Guest"));
             Claims.Add(new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()));
 
+            //Adding Roles
+            roles ??= [];
+            foreach(var role in roles)
+            {
+                Claims.Add(new Claim(ClaimTypes.Role, role));
+            }
 
             // Verfication requirements
             SymmetricSecurityKey key = new SymmetricSecurityKey(

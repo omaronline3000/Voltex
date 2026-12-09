@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 using Voltex.Core.Entities.Order;
+using Voltex.Core.Sharing;
 
 namespace Voltex.Infrastructure.Data.Config
 {
@@ -13,7 +14,7 @@ namespace Voltex.Infrastructure.Data.Config
         {
             builder.Property(o => o.SubTotal).HasColumnType("decimal(18,2)");
             builder.HasOne(o => o.DeliveryMethod).WithMany(d => d.orders).HasForeignKey(o => o.DeliverMethodId).OnDelete(deleteBehavior: DeleteBehavior.Cascade);
-            builder.Property(o => o.OrderStatus).HasConversion(status => status.ToString(), status => (Status)Enum.Parse(typeof(Status), status));
+            builder.Property(o => o.OrderStatus).HasConversion(status => status.ToString(), status => (PaymentStatus)Enum.Parse(typeof(PaymentStatus), status));
         }
     }
 }

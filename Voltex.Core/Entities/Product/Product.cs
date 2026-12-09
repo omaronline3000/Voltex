@@ -9,6 +9,7 @@ namespace Voltex.Core.Entities.Product
     {
         public string Name { get; set; }
         public string Description { get; set; }
+        public int Stock { get; set; } = 0;
         public decimal OldPrice { get; set; }
         public decimal NewPrice { get; set; }
 

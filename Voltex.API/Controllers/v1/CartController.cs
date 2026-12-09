@@ -7,26 +7,33 @@ using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
 using Voltex.API.Helper;
 using Voltex.Core.DTOs;
-using Voltex.Core.Entities;
+using Voltex.Core.Entities.Cart;
 using Voltex.Core.Interfaces;
 
 namespace Voltex.API.Controllers.v1
 {
-    [Authorize]
+    [Authorize(Roles = "Admin,User")]
     [ApiVersion("1.0")]
     public class CartController : BaseController
     {
         public CartController(IUnitOfWork unitOfWork, IMapper mapper) : base(unitOfWork, mapper)
         {
         }
+
         [HttpGet("{id}")]
         public async Task<IActionResult> GetById(string id)
         {
+            if(User.FindFirst(ClaimTypes.NameIdentifier)!.Value != id)
+            {
+                return Forbid();
+            }
+
             var cart = await _unitOfWork.cartRepository.GetCartAsync(id);
             if(cart is null)
             {
                 cart = new Cart();
-                return Ok(new ResponseApi<Cart>(message: "Data Returned Successfully", data: cart));
+                // return Ok(new ResponseApi<Cart>(message: "Data Returned Successfully", data: cart));
+                return NotFound(new {message = "This Cart is not exist"});
             }
             return Ok(new ResponseApi<Cart>(message: "Data Returned Successfully" , data: cart));
         }
@@ -34,27 +41,43 @@ namespace Voltex.API.Controllers.v1
         [HttpPost]
         public async Task<IActionResult> UpdateCart(CartDTO cartDto)
         {
+            
             var cart = new Cart();
             if (cartDto.Id is not null)
             {
-                cart = await _unitOfWork.cartRepository.GetCartAsync(cartDto.Id);
+                if (User.FindFirst(ClaimTypes.NameIdentifier)!.Value != cartDto.Id) return Forbid();
+
+                else cart = await _unitOfWork.cartRepository.GetCartAsync(cartDto.Id);
             }
-                
-            else cart.Id = Guid.NewGuid().ToString();
+
+            else cart.Id = User.FindFirst(ClaimTypes.NameIdentifier)!.Value;
+
 
             foreach (var item in cartDto.Items)
             {
                 cart.Items.Add(item);
             }
 
-            var res = await _unitOfWork.cartRepository.UpdateCartAsync(cart);
+            var (state , message) = await _unitOfWork.cartRepository.CheckItemsExistance(cart);
+           
+            if(!state)
+                return BadRequest(message);
+
+            var res = await _unitOfWork.cartRepository.UpdateCartAsync(cart) ?? throw new Exception();
+
             cartDto = _mapper.Map<CartDTO>(cart);
-            return res is null ? throw new Exception() : (IActionResult)Ok(new ResponseApi<CartDTO>(message: "Data Saved Successfully", data: cartDto));
+
+            return Ok(new ResponseApi<CartDTO>(message: "Data Saved Successfully", data: cartDto));
             
         }
         [HttpDelete("{id}")]
         public async Task<IActionResult> Delet(string id)
-        {     
+        {
+            if (User.FindFirst(ClaimTypes.NameIdentifier)!.Value != id)
+            {
+                return Forbid();
+            }
+
             var cart = await _unitOfWork.cartRepository.DeleteCartAsync(id);
             if (!cart)
             {

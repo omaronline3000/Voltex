@@ -51,7 +51,8 @@ namespace Voltex.Infrastructure.Repositories
                 Description = p.Description,
                 images = (List<ImageDTO>)p.images.Select(i => new ImageDTO() { ImageName = i.ImageName , ProductId = i.ProductId}),
                 NewPrice = p.NewPrice,
-                OldPrice = p.OldPrice
+                OldPrice = p.OldPrice,
+                Stock = p.Stock
             });
 
             
@@ -109,7 +110,8 @@ namespace Voltex.Infrastructure.Repositories
                 Description = p.Description,
                 images = (List<ImageDTO>)p.images.Select(i => new ImageDTO() { ImageName = i.ImageName, ProductId = i.ProductId }),
                 NewPrice = p.NewPrice,
-                OldPrice = p.OldPrice
+                OldPrice = p.OldPrice,
+                Stock = p.Stock
             });
 
             ProductDTOquery = ProductDTOquery.Skip(parameters.PageSize * (parameters.PageIndx - 1))

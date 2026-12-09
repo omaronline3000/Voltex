@@ -1,4 +1,4 @@
-﻿namespace Voltex.Core.Entities
+﻿namespace Voltex.Core.Entities.Cart
 {
     public class CartItem:BaseEntity<int>
     {
