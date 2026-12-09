@@ -29,6 +29,7 @@ namespace Voltex.Infrastructure
             //services.AddScoped<IPaymentService, PaymentService>();
             services.AddScoped<IOrderService, OrderService>();
             services.AddScoped<IdentitySeeder>();
+
             // Regisetr File Uploading Service
             var webRoot = Path.Combine(Directory.GetCurrentDirectory(),"wwwroot");
             Directory.CreateDirectory(webRoot);

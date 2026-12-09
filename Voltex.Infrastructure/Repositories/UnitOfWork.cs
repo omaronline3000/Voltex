@@ -34,6 +34,7 @@ namespace Voltex.Infrastructure.Repositories
         public IAuthenticationRepository authentication { get; }
         public IOrderRepository orderRepository { get; }
         public IShippingDataRepository shippingDataRepository { get; }
+        public IUserRepository userRepository { get; }
         public UnitOfWork(AppDbContext context, IConnectionMultiplexer connection, UserManager<AppUser> userManager,
             SignInManager<AppUser> signInManager, IEmailService emailService, IGenerateTokenService generateToken, IConfiguration configuration, ILogger<AuthenticationRepository> authenticatinoRepositoryLogger)
         {
@@ -49,13 +50,13 @@ namespace Voltex.Infrastructure.Repositories
             categoryRepository = new CategoryRepository(_context);
             productRepository = new ProductRepository(_context);
             imageRepository = new ImageRepository(_context);
-            cartRepository = new CartRepository(_connect , _context);
+            cartRepository = new CartRepository(_connect, _context);
             authentication = new AuthenticationRepository
                 (_userManager, _signInManager,
                 _emailService, _configuration, _generateToken, _context, _authenticatinoRepositoryLogger);
             orderRepository = new OrderRepository(_context);
             shippingDataRepository = new ShippingDataRepository(_context);
-            
+            userRepository = new UserRepository(userManager);
         }
 
     }

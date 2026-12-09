@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Microsoft.AspNetCore.Mvc;
+using System;
 using System.Collections.Generic;
 using System.Text;
 
@@ -13,6 +14,7 @@ namespace Voltex.Core.Interfaces
         public IAuthenticationRepository authentication { get; }
         public IOrderRepository orderRepository { get; }
         public IShippingDataRepository shippingDataRepository { get; }
+        public IUserRepository userRepository { get; }
 
     }
 }

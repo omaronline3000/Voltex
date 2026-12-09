@@ -6,10 +6,11 @@ namespace Voltex.Core.DTOs
 {
     public record AppUserDTO
     {
-        public string id { get; set; }
+        public string Id { get; set; }
         public string UserName { get; set; }
         public string DisplayName { get; set; }
         public string  Email { get; set; }
+        public AddressDTO Address { get; set; }
     }
 
     public record AddressDTO
