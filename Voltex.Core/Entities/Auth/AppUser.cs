@@ -8,7 +8,6 @@ namespace Voltex.Core.Entities.Auth
 {
     public class AppUser:IdentityUser
     {
-        public string DisplayName { get; set; }
         public virtual Address Address { get; set; }
         public virtual List<RefreshToken> RefreshTokens { get; set; } = new();
 

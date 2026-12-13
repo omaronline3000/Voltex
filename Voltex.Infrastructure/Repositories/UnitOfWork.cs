@@ -56,7 +56,7 @@ namespace Voltex.Infrastructure.Repositories
                 _emailService, _configuration, _generateToken, _context, _authenticatinoRepositoryLogger);
             orderRepository = new OrderRepository(_context);
             shippingDataRepository = new ShippingDataRepository(_context);
-            userRepository = new UserRepository(userManager);
+            userRepository = new UserRepository(_userManager);
         }
 
     }

@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.Text;
+using Voltex.Core.Services;
 
 namespace Voltex.Core.Interfaces
 {

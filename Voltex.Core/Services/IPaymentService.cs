@@ -7,6 +7,8 @@ namespace Voltex.Core.Services
 {
     public interface IPaymentService
     {
-        Task<Cart> CreateOrUpdatePaymentAsync(string cartId, int? deliveryMethodId);
+      
+        Task<string> CreatePaymentAsync(int orderId, string buyerMail);
+
     }
 }

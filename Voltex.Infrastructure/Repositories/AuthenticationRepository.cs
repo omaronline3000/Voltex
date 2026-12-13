@@ -56,7 +56,6 @@ namespace Voltex.Infrastructure.Repositories
             {
                 Email = info.Email,
                 UserName = info.UserName,
-                DisplayName = info.DisplayName,
                 Address = new Address()
                 {
                     City = info.Address.City,

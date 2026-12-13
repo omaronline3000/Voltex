@@ -27,6 +27,10 @@ namespace Voltex.Core.Entities.Order
         public string ClientEmail { get; set; }
         public decimal SubTotal { get; set; }
         public DateTime OrderDate { get; set; } = DateTime.UtcNow;
+        public string? PaymobIntentionId { get; set; }
+        public long? PaymobOrderId { get; set; }
+        public long? PaymobTransactionId { get; set; }
+        public int PaymentAttemptCount { get; set; }
 
         [ForeignKey(nameof(DeliverMethodId))]
         public int DeliverMethodId { get; set; }

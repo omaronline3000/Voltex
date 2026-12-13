@@ -52,6 +52,7 @@ namespace Voltex.Infrastructure.Repositories
             var list = await query.Where(o => o.ClientEmail == email).ToListAsync();
             return list;
         }
+      
 
         public async Task<Order?> GetByIdAsync(int id, string email)
         {
@@ -69,9 +70,15 @@ namespace Voltex.Infrastructure.Repositories
             return list;
         }
 
-        public Task UpdateAsync(Order entity)
+        public async Task<Order?> GetByPaymentOrderId(long id)
         {
-            throw new NotImplementedException();
+            return await _context.orders.AsNoTracking().FirstOrDefaultAsync(o => o.PaymobOrderId == id);
+        }
+
+        public async Task UpdateAsync(Order entity)
+        {
+             _context.orders.Update(entity);
+            await _context.SaveChangesAsync();
         }
     }
 }

@@ -28,7 +28,7 @@ namespace Voltex.API.Controllers.v1
         public async Task<IActionResult> GetAll([FromQuery] QueryParameters parameters)
         {
     
-            var Products = await _unitOfWork.productRepository.GetAllAsync(parameters,includes: [p => p.images]);
+            var Products = await _unitOfWork.productRepository.GetAllAsync(parameters,includes: [p => p.images , p => p.category]);
             //_logger.LogInformation("Retrieved All Products info");
             return Ok(new ResponseApi<PagedResults<ProductDTO>>
                 (message: "Successfully Returned Data", data: Products));

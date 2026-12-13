@@ -7,7 +7,6 @@ using Microsoft.IdentityModel.Tokens;
 using Serilog;
 using Serilog.Core;
 using Serilog.Events;
-using Stripe;
 using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.Text;
@@ -15,6 +14,7 @@ using System.Text.Json.Serialization;
 using System.Threading.RateLimiting;
 using Voltex.API.Middlewares;
 using Voltex.Core.Entities.Auth;
+using Voltex.Core.Helpers;
 using Voltex.Core.Services;
 using Voltex.Infrastructure;
 using Voltex.Infrastructure.Data;
@@ -127,6 +127,7 @@ namespace Voltex.API
                 options.ApiVersionReader = new UrlSegmentApiVersionReader();
             }).AddMvc();
 
+            builder.Services.Configure<AdminData>(builder.Configuration.GetSection("AdminData"));
             
             var app = builder.Build();
 
@@ -154,21 +155,21 @@ namespace Voltex.API
             app.UseMiddleware<AddCorelationIdMiddleware>();
             app.UseSerilogRequestLogging();
             app.UseMiddleware<SecurityMiddleware>();
-            app.UseExceptionHandler(config =>
-            {
-                config.Run(async contex =>
-                {
-                    contex.Response.StatusCode = StatusCodes.Status500InternalServerError;
-                    contex.Response.ContentType = "application/json";
+            //app.UseExceptionHandler(config =>
+            //{
+            //    config.Run(async contex =>
+            //    {
+            //        contex.Response.StatusCode = StatusCodes.Status500InternalServerError;
+            //        contex.Response.ContentType = "application/json";
 
-                    await contex.Response.WriteAsJsonAsync(new
-                    {
-                        status = StatusCodes.Status500InternalServerError,
-                        message = $"Internal Error, Plese Contact the Developer {builder.Configuration["Developer Mail"]}.",
-                        traceid = contex.TraceIdentifier
-                    });
-                });
-            });
+            //        await contex.Response.WriteAsJsonAsync(new
+            //        {
+            //            status = StatusCodes.Status500InternalServerError,
+            //            message = $"Internal Error, Plese Contact the Developer {builder.Configuration["Developer Mail"]}.",
+            //            traceid = contex.TraceIdentifier
+            //        });
+            //    });
+            //});
             app.UseCors("Default Policy");
             app.UseStatusCodePages();
             app.UseAuthentication();

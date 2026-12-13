@@ -4,9 +4,11 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.FileProviders;
+using Microsoft.Extensions.Options;
 using StackExchange.Redis;
 using System;
 using System.Collections.Generic;
+using System.Net.Http.Headers;
 using System.Text;
 using Voltex.Core.Interfaces;
 using Voltex.Core.Services;
@@ -23,13 +25,27 @@ namespace Voltex.Infrastructure
         {
             services.AddScoped(typeof(IBaseRepository<>), typeof(BaseRepository<>));
             services.AddScoped<IUnitOfWork, UnitOfWork>();
-            services.Configure<EmailSettings>(configure.GetSection("EmailSettings"));
             services.AddScoped<IEmailService, EmailService>();
             services.AddScoped<IGenerateTokenService, GenerateTokenService>();
-            //services.AddScoped<IPaymentService, PaymentService>();
             services.AddScoped<IOrderService, OrderService>();
             services.AddScoped<IdentitySeeder>();
 
+            services.Configure<EmailSettings>(configure.GetSection("EmailSettings"));
+            services.Configure<PaymobSettings>(configure.GetSection("Paymob"));
+            services.AddHttpClient("Paymob", (serviceProvider, client) =>
+            {
+                var settings = serviceProvider.GetRequiredService<IOptions<PaymobSettings>>().Value;
+                
+                client.BaseAddress = new Uri(settings.BaseUrl);
+
+                client.Timeout = TimeSpan.FromSeconds(30);
+
+                client.DefaultRequestHeaders.Accept.Add(
+                        new MediaTypeWithQualityHeaderValue("application/json"));
+            });
+            services.AddScoped<PaymobClient>();
+            services.AddScoped<IPaymentService, PaymentService>();
+            services.AddScoped<PaymobWebhookService>();
             // Regisetr File Uploading Service
             var webRoot = Path.Combine(Directory.GetCurrentDirectory(),"wwwroot");
             Directory.CreateDirectory(webRoot);

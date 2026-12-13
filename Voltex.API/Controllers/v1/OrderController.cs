@@ -36,7 +36,7 @@ namespace Voltex.API.Controllers.v1
                 return Forbid();
             }
             var (err , order) = await _orderService.CreateOrderAsync(orderdto, email);
-            if (string.IsNullOrEmpty(err))
+            if (!string.IsNullOrEmpty(err))
                 return BadRequest(new ProblemDetails()
                 {
                     Status = StatusCodes.Status400BadRequest,

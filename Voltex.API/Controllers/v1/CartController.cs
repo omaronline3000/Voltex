@@ -43,7 +43,7 @@ namespace Voltex.API.Controllers.v1
         {
             
             var cart = new Cart();
-            if (cartDto.Id is not null)
+            if (!string.IsNullOrEmpty(cartDto.Id))
             {
                 if (User.FindFirst(ClaimTypes.NameIdentifier)!.Value != cartDto.Id) return Forbid();
 

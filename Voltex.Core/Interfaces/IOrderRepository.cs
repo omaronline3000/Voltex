@@ -19,5 +19,7 @@ namespace Voltex.Core.Interfaces
         Task<IEnumerable<Order>> AddRangeAsync(IEnumerable<Order> entities);
         Task UpdateAsync(Order entity);
         Task DeleteAsync(Order entity);
+
+        Task<Order?> GetByPaymentOrderId(long id);
     }
 }
