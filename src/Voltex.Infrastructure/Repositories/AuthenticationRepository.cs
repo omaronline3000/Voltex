@@ -74,8 +74,8 @@ namespace Voltex.Infrastructure.Repositories
             {
                 return roleResult.Errors.ToList()[0].Description;
             }
-            //var token = await _userManager.GenerateEmailConfirmationTokenAsync(user);
-            //await SendConfirmationMailAsync(user.Email,token);
+            var token = await _userManager.GenerateEmailConfirmationTokenAsync(user);
+            await SendConfirmationMailAsync(user.Email,token);
 
             return "Done";
         }
@@ -86,6 +86,7 @@ namespace Voltex.Infrastructure.Repositories
             var user = await _userManager.FindByEmailAsync(info.Email);
             if (user is null || 
                 !(await _signInManager.CheckPasswordSignInAsync(user, info.Password, true)).Succeeded
+                || !user.EmailConfirmed
                 )
             {
                 return null;
@@ -165,11 +166,12 @@ namespace Voltex.Infrastructure.Repositories
         public async Task<bool> UpdateAddressAsync(string email, Address address)
         {
             var user = await _userManager.FindByEmailAsync(email);
-            var UserAddress = await _context.addresses.FirstOrDefaultAsync(a => a.AppUserId == user.Id);
             if (user is null)
             {
                 return false;
             }
+            var UserAddress = await _context.addresses.FirstOrDefaultAsync(a => a.AppUserId == user.Id);
+           
 
             UserAddress.City = address.City;
             UserAddress.Country = address.Country;
@@ -185,7 +187,7 @@ namespace Voltex.Infrastructure.Repositories
             var user = await _userManager.FindByEmailAsync(email);
             if(user is null)
             {
-                return null;
+                return null!;
             }
             var address = await _context.addresses.FirstOrDefaultAsync(a => a.AppUserId == user.Id);
             return address;

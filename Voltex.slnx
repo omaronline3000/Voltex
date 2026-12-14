@@ -5,6 +5,6 @@
     <Project Path="src/Voltex.Infrastructure/Voltex.Infrastructure.csproj" />
   </Folder>
   <Folder Name="/test/">
-    <Project Path="test/Voltext.Test/Voltext.Test.csproj" />
+    <Project Path="test/Voltext.Test/Voltex.Test.csproj" />
   </Folder>
 </Solution>
