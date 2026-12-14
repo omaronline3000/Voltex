@@ -70,9 +70,14 @@ namespace Voltex.Infrastructure.Repositories
             return list;
         }
 
-        public async Task<Order?> GetByPaymentOrderId(long id)
+        public async Task<Order?> GetByPaymentOrderId(long id, params Expression<Func<Order, object>>[] includes)
         {
-            return await _context.orders.AsNoTracking().FirstOrDefaultAsync(o => o.PaymobOrderId == id);
+            IQueryable<Order> query = _context.orders;
+            foreach (var include in includes)
+            {
+                query = query.Include(include);
+            }
+          return await query.FirstOrDefaultAsync(o => o.PaymobOrderId == id);
         }
 
         public async Task UpdateAsync(Order entity)

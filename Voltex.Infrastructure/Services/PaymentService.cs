@@ -37,8 +37,8 @@ namespace Voltex.Infrastructure.Services
             if (order.ClientEmail != buyerMail)
                 return null!;
 
-            if (order.OrderStatus != PaymentStatus.Pending)
-                return "Error: This Action Allowed for only Pending orders";
+            if (order.OrderStatus == PaymentStatus.PaymentSucceeded)
+                return "Error: This payment already successed";
 
             
 

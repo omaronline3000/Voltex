@@ -94,42 +94,59 @@ namespace Voltex.Infrastructure.Services
 
             var integrationId = obj.GetProperty("integration_id").GetInt32();
 
-            var order = await _unitOfWork.orderRepository.GetByPaymentOrderId(paymobOrderId);
-
-            if (order is null)
-                throw new KeyNotFoundException("Order not found.");
-
-            // Idempotency 
-            if (order.PaymobTransactionId == transactionId)
-                return;
-
-            var expectedAmount = checked(
-                (int)Math.Round(
-                    order.GetTotal() * 100,
-                    MidpointRounding.AwayFromZero));
-
-            if (amount != expectedAmount ||
-                currency != _settings.Currency ||
-                integrationId != _settings.IntegrationId)
+            await _unitOfWork.ExecuteTransaction(async () =>
             {
-                throw new InvalidOperationException(
-                    "Payment details do not match the order.");
-            }
+                var order = await _unitOfWork.orderRepository
+            .GetByPaymentOrderId(paymobOrderId, o => o.orderItems) ?? throw new KeyNotFoundException("Order not found.");
+                
+                // Idempotency
+                if (order.PaymobTransactionId == transactionId)
+                    return;
 
-            if (pending)
-                throw new InvalidOperationException(
-                    "Payment is not in a final state.");
+                if (order.OrderStatus == PaymentStatus.PaymentSucceeded)
+                    return;
 
-            if (order.OrderStatus != PaymentStatus.Pending)
-                return;
+                var expectedAmount = checked(
+                    (int)Math.Round(
+                        order.GetTotal() * 100,
+                        MidpointRounding.AwayFromZero));
 
-            order.PaymobTransactionId = transactionId;
+                if (amount != expectedAmount ||
+                    currency != _settings.Currency ||
+                    integrationId != _settings.IntegrationId)
+                {
+                    throw new InvalidOperationException(
+                        "Payment details do not match the order.");
+                }
 
-            order.OrderStatus = success
-                ? PaymentStatus.PaymentSucceeded
-                : PaymentStatus.PaymentFailed;
+                if (success)
+                {
+                    foreach (var item in order.orderItems)
+                    
+                    {
+                        var product = await _unitOfWork.productRepository
+                            .GetByIdAsync(item.ProductItemId) ?? throw new InvalidDataException("Product not found.");
 
-            await _unitOfWork.orderRepository.UpdateAsync(order);
+                        if (product.Stock < item.Quantity)
+                            throw new InvalidOperationException(
+                                $"Insufficient stock for product {product.Id}.");
+
+                        product.Stock -= item.Quantity;
+
+                        await _unitOfWork.productRepository.UpdateAsync(product);
+                    }
+
+                    order.OrderStatus = PaymentStatus.PaymentSucceeded;
+                }
+                else
+                {
+                    order.OrderStatus = PaymentStatus.PaymentFailed;
+                }
+
+                order.PaymobTransactionId = transactionId;
+
+                await _unitOfWork.orderRepository.UpdateAsync(order);
+            });
         }
 
 

@@ -20,6 +20,6 @@ namespace Voltex.Core.Interfaces
         Task UpdateAsync(Order entity);
         Task DeleteAsync(Order entity);
 
-        Task<Order?> GetByPaymentOrderId(long id);
+        Task<Order?> GetByPaymentOrderId(long id, params Expression<Func<Order, object>>[] includes);
     }
 }

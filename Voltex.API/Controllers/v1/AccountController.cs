@@ -108,7 +108,6 @@ namespace Voltex.API.Controllers.v1
         }
 
         [HttpPost("refresh-token")]
-        [Authorize(Roles = "Admin,User")]
         public async Task<IActionResult> RefreshToken()
         {
             var refreshtoken = Request.Cookies["X-RefreshToken"];

@@ -17,5 +17,7 @@ namespace Voltex.Core.Interfaces
         public IShippingDataRepository shippingDataRepository { get; }
         public IUserRepository userRepository { get; }
 
+        public Task ExecuteTransaction(Func<Task> action);
+
     }
 }

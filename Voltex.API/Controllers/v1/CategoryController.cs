@@ -10,7 +10,6 @@ using Voltex.Core.Interfaces;
 namespace Voltex.API.Controllers.v1
 {
     [ApiVersion("1.0")]
-    [Authorize(Roles = "Admin")]
     public class CategoryController : BaseController
     {
 
@@ -19,6 +18,7 @@ namespace Voltex.API.Controllers.v1
         }
 
         [HttpGet]
+        [Authorize(Roles = "Admin,User")]
         public async Task<IActionResult> GetAll()
         {
             var categories = await _unitOfWork.categoryRepository.GetAllAsync();
@@ -27,6 +27,7 @@ namespace Voltex.API.Controllers.v1
 
         }
         [HttpGet("{id:int}")]
+        [Authorize(Roles = "Admin,User")]
         public async Task<IActionResult> GetById(int id)
         {
                 var category = await _unitOfWork.categoryRepository.GetByIdAsync(id);
@@ -42,9 +43,9 @@ namespace Voltex.API.Controllers.v1
                 });
         }
         [HttpPost]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Add(CategoryDTO categoryDTO)
         {
-                 //TODO: Add business Logic Validation for Duplicates Names
 
                 var category = _mapper.Map<Category>(categoryDTO);
 
@@ -59,7 +60,8 @@ namespace Voltex.API.Controllers.v1
         }
 
         [HttpPut("{id:int}")]
-       public async Task<IActionResult> Update(int id , UpdateCategoryDTO categoryDTO)
+        [Authorize(Roles = "Admin")]
+        public async Task<IActionResult> Update(int id , UpdateCategoryDTO categoryDTO)
         {
             var category = await _unitOfWork.categoryRepository.GetByIdAsync(id);
             if (category is not null)
@@ -79,6 +81,7 @@ namespace Voltex.API.Controllers.v1
            
         }
         [HttpDelete]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Delete(int id)
         {
 

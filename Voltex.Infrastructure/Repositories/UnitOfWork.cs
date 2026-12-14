@@ -7,6 +7,7 @@ using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using System.Text;
+using System.Transactions;
 using Voltex.Core.Entities.Auth;
 using Voltex.Core.Interfaces;
 using Voltex.Core.Services;
@@ -59,5 +60,21 @@ namespace Voltex.Infrastructure.Repositories
             userRepository = new UserRepository(_userManager);
         }
 
+        public async Task ExecuteTransaction(Func<Task> action)
+        {
+            await using var transaction = 
+                await _context.Database.BeginTransactionAsync();
+            try
+            {
+                await action();
+
+                await transaction.CommitAsync();
+            }
+            catch (Exception ex)
+            {
+                await transaction.RollbackAsync();
+                throw;
+            }
+        }
     }
 }

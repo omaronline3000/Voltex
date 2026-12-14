@@ -14,7 +14,6 @@ using Voltex.Core.Sharing;
 namespace Voltex.API.Controllers.v1
 {
     [ApiVersion("1.0")]
-    [Authorize(Roles = "Admin")]
     public class ProductController : BaseController
     {
         private readonly IImageManagementService _imageManagementService;
@@ -25,6 +24,7 @@ namespace Voltex.API.Controllers.v1
             _logger = logger;
         }
         [HttpGet]
+        [Authorize(Roles = "Admin,User")]
         public async Task<IActionResult> GetAll([FromQuery] QueryParameters parameters)
         {
     
@@ -35,6 +35,7 @@ namespace Voltex.API.Controllers.v1
 
         }
         [HttpGet("{id:int}")]
+        [Authorize(Roles = "Admin,User")]
         public async Task<IActionResult> GetById(int id)
         {
             var Product = await _unitOfWork.productRepository.GetByIdAsync(id,p => p.category , p => p.images);
@@ -54,6 +55,7 @@ namespace Voltex.API.Controllers.v1
             });
         }
         [HttpPost]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Add(AddProductDTO ProductDTO)
         {
             //TODO: Add business Logic Validation for Duplicates Names
@@ -81,6 +83,7 @@ namespace Voltex.API.Controllers.v1
         }
 
         [HttpPut("{id:int}")]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Update(int id , UpdateProductDTO ProductDTO)
         {
             var Product = await _unitOfWork.productRepository.GetByIdAsync(id, p=> p.images);
@@ -124,6 +127,7 @@ namespace Voltex.API.Controllers.v1
 
         }
         [HttpDelete]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Delete(int id)
         {
 
