@@ -15,7 +15,7 @@ namespace Voltex.Infrastructure.Services
         {
             _fileProvider = fileProvider;
         }
-        public void DeleteImageAsync(string src)
+        public void DeleteImage(string src)
         {
             var Fileinfo = _fileProvider.GetFileInfo(src);
             var path = Fileinfo.PhysicalPath;
@@ -33,9 +33,9 @@ namespace Voltex.Infrastructure.Services
             }
             foreach(var file in files)
             {
-                if(file.Length > 0)
+                if(file.Length > 0 && file.ContentType.StartsWith("image/"))
                 {
-                    var ImagePath = $@"\Images\{src}\{file.FileName}";
+                    var ImagePath = $@"/Images/{src}/{file.FileName}";
                     var root = Path.Combine(ImagesDirectory, file.FileName);
                     using(FileStream stream = new FileStream(root,FileMode.Create))
                     {

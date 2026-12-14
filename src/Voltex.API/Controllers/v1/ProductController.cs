@@ -29,7 +29,7 @@ namespace Voltex.API.Controllers.v1
         {
     
             var Products = await _unitOfWork.productRepository.GetAllAsync(parameters,includes: [p => p.images , p => p.category]);
-            //_logger.LogInformation("Retrieved All Products info");
+            _logger.LogInformation("Retrieved All Products info");
             return Ok(new ResponseApi<PagedResults<ProductDTO>>
                 (message: "Successfully Returned Data", data: Products));
 
@@ -58,7 +58,6 @@ namespace Voltex.API.Controllers.v1
         [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Add(AddProductDTO ProductDTO)
         {
-            //TODO: Add business Logic Validation for Duplicates Names
 
 
             // Saving Product
@@ -93,20 +92,9 @@ namespace Voltex.API.Controllers.v1
                 _mapper.Map(ProductDTO, Product);
                 await _unitOfWork.productRepository.UpdateAsync(Product);
 
-                // Delete Old Images from Storage
-                foreach(var image in Product.images)
-                {
-                    _imageManagementService.DeleteImageAsync(image.ImageName);
-                }
-                // Delete Old Images Urls From Database
-                foreach(var image in Product.images)
-                {
-                    await _unitOfWork.imageRepository.DeleteAsync(image);
-                }
 
-                // Add New images to the server storage
+
                 var ImageUrls = await _imageManagementService.SaveImageAync(ProductDTO.Images, ProductDTO.Name);
-                // Add New Images Urls to Database
                 var Images = ImageUrls.Select(i => new Image()
                 {
                     ImageName = i,
@@ -114,6 +102,17 @@ namespace Voltex.API.Controllers.v1
                 });
                 await _unitOfWork.imageRepository.AddRangeAsync(Images);
 
+                // Delete Old Images from Storage
+                foreach (var image in Product.images)
+                {
+                    _imageManagementService.DeleteImage(image.ImageName);
+                }
+
+                // Delete Old Images Urls From Database
+                foreach(var image in Product.images)
+                {
+                    await _unitOfWork.imageRepository.DeleteAsync(image);
+                }
 
                 return NoContent();
             }

@@ -8,6 +8,6 @@ namespace Voltex.Core.Services
     public interface IImageManagementService
     {
         Task<List<string>> SaveImageAync(IFormFileCollection files, string src);
-        void DeleteImageAsync(string src);
+        void DeleteImage(string src);
     }
 }

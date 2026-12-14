@@ -1,8 +1,10 @@
 <Solution>
   <Folder Name="/src/">
-    <Project Path="Voltex.API/Voltex.API.csproj" />
-    <Project Path="Voltex.Core/Voltex.Core.csproj" />
-    <Project Path="Voltex.Infrastructure/Voltex.Infrastructure.csproj" />
+    <Project Path="src/Voltex.API/Voltex.API.csproj" />
+    <Project Path="src/Voltex.Core/Voltex.Core.csproj" />
+    <Project Path="src/Voltex.Infrastructure/Voltex.Infrastructure.csproj" />
   </Folder>
-  <Project Path="Voltext.Test/Voltext.Test.csproj" Id="a03d6847-e707-41aa-9e47-27afa07f4d44" />
+  <Folder Name="/test/">
+    <Project Path="test/Voltext.Test/Voltext.Test.csproj" />
+  </Folder>
 </Solution>

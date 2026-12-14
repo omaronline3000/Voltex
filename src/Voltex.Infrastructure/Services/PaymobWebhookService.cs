@@ -106,6 +106,9 @@ namespace Voltex.Infrastructure.Services
                 if (order.OrderStatus == PaymentStatus.PaymentSucceeded)
                     return;
 
+                if (pending)
+                    return;
+
                 var expectedAmount = checked(
                     (int)Math.Round(
                         order.GetTotal() * 100,

@@ -19,13 +19,13 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Using Include="Xunit" />
+    <ProjectReference Include="..\..\src\Voltex.API\Voltex.API.csproj" />
+    <ProjectReference Include="..\..\src\Voltex.Core\Voltex.Core.csproj" />
+    <ProjectReference Include="..\..\src\Voltex.Infrastructure\Voltex.Infrastructure.csproj" />
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\Voltex.API\Voltex.API.csproj" />
-    <ProjectReference Include="..\Voltex.Core\Voltex.Core.csproj" />
-    <ProjectReference Include="..\Voltex.Infrastructure\Voltex.Infrastructure.csproj" />
+    <Using Include="Xunit" />
   </ItemGroup>
 
 </Project>

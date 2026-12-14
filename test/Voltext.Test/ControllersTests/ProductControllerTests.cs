@@ -134,7 +134,7 @@ namespace Voltext.Test.ControllersTests
             _imageManagement.Setup(i => i.SaveImageAync(It.IsAny<IFormFileCollection>(), It.IsAny<string>())).ReturnsAsync(new List<string>() { });
             _imageRepository.Setup(i => i.AddRangeAsync(It.IsAny<List<Image>>()));
             _imageRepository.Setup(i => i.DeleteAsync(It.IsAny<Image>()));
-            _imageManagement.Setup(i => i.DeleteImageAsync(It.IsAny<string>()));
+            _imageManagement.Setup(i => i.DeleteImage(It.IsAny<string>()));
 
             //Act
             var result = await _sut.Update(id, updateProductDTO);
