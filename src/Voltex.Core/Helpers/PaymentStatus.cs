@@ -1,4 +1,4 @@
-﻿namespace Voltex.Core.Sharing
+﻿namespace Voltex.Core.Helpers
 {
     public enum PaymentStatus
     {

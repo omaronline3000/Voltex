@@ -5,7 +5,7 @@ using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text;
 using Voltex.Core.DTOs;
-using Voltex.Core.Sharing;
+using Voltex.Core.Helpers;
 
 namespace Voltex.Infrastructure.Services
 {

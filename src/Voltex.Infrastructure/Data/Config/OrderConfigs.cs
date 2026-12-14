@@ -4,7 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 using Voltex.Core.Entities.Order;
-using Voltex.Core.Sharing;
+using Voltex.Core.Helpers;
 
 namespace Voltex.Infrastructure.Data.Config
 {

@@ -5,8 +5,8 @@ using System.Linq.Expressions;
 using System.Text;
 using Voltex.Core.Helper;
 using Voltex.Core.Entities.Product;
-using Voltex.Core.Sharing;
 using Voltex.Core.DTOs;
+using Voltex.Core.Helpers;
 namespace Voltex.Core.Interfaces
 {
     public interface IProductRepository:IBaseRepository<Product>

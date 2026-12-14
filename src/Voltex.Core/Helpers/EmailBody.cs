@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Reflection.Metadata.Ecma335;
 using System.Text;
 
-namespace Voltex.Core.Sharing
+namespace Voltex.Core.Helpers
 {
     public static class EmailBody
     {

@@ -15,9 +15,9 @@ using Voltex.Core.Entities.Product;
 using Voltex.Core.Helper;
 using Voltex.Core.Interfaces;
 using Voltex.Core.Services;
-using Voltex.Core.Sharing;
+using Voltex.Core.Helpers;
 using Voltex.Infrastructure.Repositories;
-namespace Voltext.Test.ControllersTests
+namespace Voltex.Test.ControllersTests
 {
     public class ProductControllerTests
     {

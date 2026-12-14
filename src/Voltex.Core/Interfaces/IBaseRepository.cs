@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using System.Linq.Expressions;
 using System.Text;
 using Voltex.Core.Entities.Product;
-using Voltex.Core.Sharing;
+using Voltex.Core.Helpers;
 
 namespace Voltex.Core.Interfaces
 {

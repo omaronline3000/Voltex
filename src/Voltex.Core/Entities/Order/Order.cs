@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations.Schema;
 using System.Numerics;
 using System.Text;
-using Voltex.Core.Sharing;
+using Voltex.Core.Helpers;
 
 namespace Voltex.Core.Entities.Order
 {

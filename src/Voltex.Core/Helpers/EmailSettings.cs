@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.Text;
 
-namespace Voltex.Core.Sharing
+namespace Voltex.Core.Helpers
 {
     public class EmailSettings
     {

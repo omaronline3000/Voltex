@@ -8,8 +8,8 @@ using Voltex.Core.Entities.Product;
 using Voltex.Core.Interfaces;
 using Voltex.Infrastructure.Data;
 using Voltex.Core.Helper;
-using Voltex.Core.Sharing;
 using Voltex.Core.DTOs;
+using Voltex.Core.Helpers;
 namespace Voltex.Infrastructure.Repositories
 {
     public class ProductRepository : BaseRepository<Product>, IProductRepository

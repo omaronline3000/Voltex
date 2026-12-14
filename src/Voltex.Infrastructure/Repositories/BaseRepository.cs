@@ -6,7 +6,6 @@ using System.Linq.Expressions;
 using System.Text;
 using Voltex.Core.Entities.Product;
 using Voltex.Core.Interfaces;
-using Voltex.Core.Sharing;
 using Voltex.Infrastructure.Data;
 
 namespace Voltex.Infrastructure.Repositories
