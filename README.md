@@ -1,15 +1,15 @@
 # Voltex — Electronics E-Commerce API
 
-Voltex is an electronics e-commerce backend built with **ASP.NET Core 10**. It provides RESTful APIs for product catalog management, authentication, shopping cart operations, order processing, and online payments through Paymob.
+Voltex is an electronics e-commerce backend built with **ASP.NET Core 10**, providing RESTful APIs for product catalog management, authentication, shopping cart operations, order processing, and online payments through Paymob.
 
-The project was built as a hands-on learning project to explore backend development, layered architecture, database management, authentication, caching, and third-party payment integration.
+This project was developed as a hands-on learning experience to explore backend engineering concepts, layered architecture, database management, authentication, caching, security, and third-party integrations.
 
 ## Features
 
 ### Product & Category Management
 - Product and category CRUD operations.
 - Product search, filtering, sorting, and pagination.
-- Product image upload and management.
+- Product image upload and file management.
 - Role-based access control for administrative operations.
 
 ### Authentication & Authorization
@@ -25,9 +25,10 @@ The project was built as a hands-on learning project to explore backend developm
 
 ### Order Management
 - Create orders from the shopping cart.
-- Store shipping information and selected delivery methods.
-- Retrieve order history and order details.
-- Stock availability checks and stock deduction after successful payment.
+- Shipping information and delivery method selection.
+- Order history and order details.
+- Stock availability checks.
+- Stock deduction after successful payment.
 
 ### Payment Integration
 - Paymob payment intention integration.
@@ -37,32 +38,18 @@ The project was built as a hands-on learning project to explore backend developm
 - Payment status synchronization.
 - Payment retry support.
 
-### Additional Features
-- Centralized exception handling.
-- Structured logging with Serilog.
-- API versioning.
-- Rate limiting.
-- Security-related HTTP headers.
-- Correlation ID middleware.
+## Architecture & Backend Engineering
 
-## Tech Stack
+Voltex follows a **Layered Architecture**, separating API concerns, core application logic, and infrastructure implementations.
 
-| Category | Technologies |
-|---|---|
-| Language | C# |
-| Framework | ASP.NET Core 10 |
-| Database | PostgreSQL |
-| ORM | Entity Framework Core |
-| Authentication | ASP.NET Core Identity, JWT |
-| Caching | Redis |
-| Payment Gateway | Paymob |
-| Logging | Serilog |
-| API Documentation | Swagger / OpenAPI |
-| Testing | xUnit, Moq, FluentAssertions |
+- Repository Pattern and Unit of Work.
+- Dependency Injection.
+- AutoMapper for object mapping.
+- Consistent API success responses using a generic response wrapper.
+- ProblemDetails for error responses.
+- Custom middleware for request processing and security headers.
 
-## Architecture
-
-Voltex follows a **Layered Architecture** that separates API concerns, core application logic, and infrastructure implementations.
+### Project Structure
 
 ```text
 Voltex/
@@ -83,12 +70,13 @@ Voltex/
 **Voltex.API**
 - HTTP endpoints and controllers.
 - Request handling and response formatting.
-- Middleware and API configuration.
-- Authentication and authorization configuration.
+- Custom middleware.
+- Authentication, authorization, and API configuration.
+- API versioning and rate limiting.
 
 **Voltex.Core**
 - Domain entities.
-- DTOs.
+- Data Transfer Objects (DTOs).
 - Repository and service interfaces.
 - Shared application types and contracts.
 
@@ -96,7 +84,7 @@ Voltex/
 - Entity Framework Core and PostgreSQL integration.
 - Repository implementations and Unit of Work.
 - Redis integration.
-- Image and email services.
+- Email and image management services.
 - Paymob integration.
 
 **Voltext.Test**
@@ -112,6 +100,68 @@ Voltex.API
 ```
 
 Infrastructure implements the abstractions defined in Core, while the API composes the application through dependency injection.
+
+## API Capabilities
+
+- URL-based API Versioning.
+- Global Rate Limiting using a Fixed Window policy.
+- Configurable CORS Policy.
+- Filtering, Sorting, Searching, and Pagination.
+- Consistent success and error response structures.
+
+## Security
+
+- JWT Authentication and Role-Based Authorization.
+- Refresh Token Rotation and Revocation.
+- Email Confirmation and Password Reset.
+- Security Headers, including:
+  - Content Security Policy (CSP).
+  - X-Frame-Options for Clickjacking protection.
+  - X-Content-Type-Options.
+  - Referrer-Policy.
+- No-store caching policy for account-related responses.
+- HTTPS security configuration through HSTS outside Development.
+
+## Infrastructure & Integrations
+
+| Component | Technology |
+|---|---|
+| Framework | ASP.NET Core 10 |
+| Language | C# |
+| Database | PostgreSQL |
+| ORM | Entity Framework Core |
+| Caching | Redis |
+| Authentication | ASP.NET Core Identity & JWT |
+| Payment Gateway | Paymob |
+| Email Service | MailKit & SMTP |
+| Logging | Serilog |
+| Object Mapping | AutoMapper |
+| API Documentation | Swagger / OpenAPI |
+| Testing | xUnit, Moq, FluentAssertions |
+
+### Logging & Request Tracking
+
+- Structured logging with Serilog.
+- Request logging.
+- Custom Correlation ID middleware.
+- Correlation IDs are accepted from incoming requests or generated when missing, then returned in response headers and included in the logging context.
+
+### File Management
+
+- Product image upload.
+- Image storage using the file system.
+- Image metadata stored in PostgreSQL.
+- Static file serving for product images.
+
+## Testing
+
+The project uses:
+
+- **xUnit** for unit testing.
+- **Moq** for dependency mocking.
+- **FluentAssertions** for expressive assertions.
+
+Tests follow the Arrange–Act–Assert (AAA) pattern and cover selected controller behaviors.
 
 ## Getting Started
 
@@ -131,28 +181,30 @@ git clone https://github.com/omaronline3000/Voltex.git
 cd Voltex
 ```
 
-### 2. Configure application settings
+### 2. Configure Application Settings
 
 Configure the required settings using .NET User Secrets or environment variables.
 
 The application requires configuration for:
 
-- PostgreSQL connection string: `ConnectionStrings:Postgres`
-- Redis connection string: `ConnectionStrings:redis`
-- JWT settings: `JWT`
-- Email settings: `EmailSettings`
-- Paymob credentials and callback URLs: `Paymob`
-- Initial administrator account: `AdminData`
+- `ConnectionStrings:Postgres`
+- `ConnectionStrings:redis`
+- `JWT`
+- `EmailSettings`
+- `Paymob`
+- `AdminData`
 
-Never commit real credentials, passwords, API keys, or signing secrets to source control.
+These settings include database credentials, JWT signing configuration, email credentials, Paymob credentials, and initial administrator configuration.
 
-### 3. Restore dependencies
+**Never commit real credentials, passwords, API keys, or signing secrets to source control.**
+
+### 3. Restore Dependencies
 
 ```bash
 dotnet restore Voltex.slnx
 ```
 
-### 4. Apply database migrations
+### 4. Apply Database Migrations
 
 From the repository root:
 
@@ -172,7 +224,7 @@ dotnet run --project src/Voltex.API
 
 Swagger UI is enabled in the Development environment.
 
-### 6. Run tests
+### 6. Run Tests
 
 ```bash
 dotnet test Voltex.slnx
@@ -192,21 +244,11 @@ Voltex integrates with Paymob using a hosted checkout flow.
 
 The webhook endpoint must be reachable by Paymob to receive payment notifications.
 
-## Testing
-
-The test project uses:
-
-- xUnit
-- Moq
-- FluentAssertions
-
-Current tests cover selected Product Controller behaviors.
-
 ## Project Status
 
-Voltex is a learning and portfolio project focused on building a functional e-commerce backend and gaining practical experience with ASP.NET Core and backend development.
+Voltex is a learning and portfolio project focused on building a functional electronics e-commerce backend and gaining practical experience with ASP.NET Core and backend development.
 
-It is not intended to be a production-ready commercial platform. Some areas can be extended with additional integration testing, deployment configuration, and production hardening.
+It is not intended to be a production-ready commercial platform. Additional integration testing, deployment configuration, and production hardening can be introduced as future improvements.
 
 ## License
 
