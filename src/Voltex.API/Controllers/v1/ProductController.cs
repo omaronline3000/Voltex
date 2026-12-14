@@ -133,7 +133,7 @@ namespace Voltex.API.Controllers.v1
             var Product = await _unitOfWork.productRepository.GetByIdAsync(id);
             if (Product is not null)
             {
-                // Also Products will be deleted due to the Cascade Delete Behavior
+                // Also images will be deleted due to the Cascade Delete Behavior
                 await _unitOfWork.productRepository.DeleteAsync(Product);
                 return NoContent();
             }
