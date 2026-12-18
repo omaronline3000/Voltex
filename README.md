@@ -132,6 +132,7 @@ Infrastructure implements the abstractions defined in Core, while the API compos
 | ORM | Entity Framework Core |
 | Caching | Redis |
 | Authentication | ASP.NET Core Identity & JWT |
+| Security | ASP.NET Rate Limiter Middleware & CORS plicies |
 | Payment Gateway | Paymob |
 | Email Service | MailKit & SMTP |
 | Logging | Serilog |
